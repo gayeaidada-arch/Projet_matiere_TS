@@ -1,0 +1,55 @@
+<header class="top">
+  <div class="brand"><img src="logo.svg" alt="" /><span>AgriGuard</span></div>
+  <a class="top-link" routerLink="/vue-ensemble">Tableau de bord</a>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Votre champ sous surveillance à chaque instant</h1>
+      <p>AgriGuard écoute vos cultures, reconnaît les oiseaux et les rongeurs qui les menacent, puis les éloigne avec le cri de leur prédateur.</p>
+      <div class="actions">
+        <a class="btn primary" routerLink="/vue-ensemble">Voir mon champ</a>
+        <a class="btn" routerLink="/recommandations">Lire les recommandations</a>
+      </div>
+    </div>
+
+    @if (profil(); as p) {
+      <figure class="profil">
+        <figcaption>Les ravageurs passent surtout vers {{ p.pic }} h</figcaption>
+        <div class="barres" aria-hidden="true">
+          @for (b of p.barres; track b.heure) {
+            <div class="barre" [class.pic]="b.heure === p.pic" [style.height.%]="b.pct"
+                 [attr.title]="b.heure + ' h : ' + b.n + ' détections'"></div>
+          }
+        </div>
+        <div class="axe" aria-hidden="true"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>
+        <p>Détections par heure, cumulées sur 30 jours</p>
+      </figure>
+    }
+  </section>
+
+  <section class="bloc">
+    <h2>Comment ça marche</h2>
+    <ol class="etapes">
+      @for (e of etapes; track e.titre) {
+        <li><h3>{{ e.titre }}</h3><p>{{ e.texte }}</p></li>
+      }
+    </ol>
+  </section>
+
+  <section class="bloc">
+    <h2>Les espèces surveillées</h2>
+    <ul class="especes">
+      @for (e of especes; track e.latin) {
+        <li>
+          <span class="nom"><span class="dot" [style.background]="e.couleur"></span>{{ e.nom }}</span>
+          <em>{{ e.latin }}</em>
+          <span>Cri diffusé : {{ e.cri }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+</main>
+
+<footer>AgriGuard, projet de traitement du signal</footer>

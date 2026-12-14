@@ -1,0 +1,43 @@
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/accueil" aria-label="AgriGuard, retour à l’accueil">
+      <img class="logo" src="logo.svg" alt="" />
+      <span class="brand-name">AgriGuard</span>
+    </a>
+
+    <p class="tagline">Votre champ sous surveillance à chaque instant</p>
+
+    <nav>
+      @for (item of nav; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" class="nav-link">
+          <span>{{ item.label }}</span>
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"/>
+          </svg>
+        </a>
+      }
+    </nav>
+
+    <div class="user">
+      <div class="avatar">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="7" r="3.2" fill="none" stroke="#fff" stroke-width="1.5" />
+          <path d="M4 17 C4 13 7 11.5 10 11.5 C13 11.5 16 13 16 17" fill="none" stroke="#fff" stroke-width="1.5" />
+        </svg>
+      </div>
+      <div class="user-info">
+        <strong>{{ data.user.name }}</strong>
+        <span>{{ data.user.role }}</span>
+      </div>
+      <button class="settings" type="button" aria-label="Paramètres">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>
