@@ -1,0 +1,113 @@
+<header class="head">
+  <div>
+    <h1 class="page-title">Bonjour Pathé, voici votre champ</h1>
+    <p class="page-sub">
+      @if (o(); as o) {
+        @if (o.estAujourdhui) { Aujourd’hui } @else { Dernière journée enregistrée : {{ o.jour | date: 'dd/MM/yyyy' }} }
+        · mis à jour à {{ data.derniereMaj() | date: 'HH:mm:ss' }}
+      } @else { Chargement… }
+    </p>
+  </div>
+  @if (data.horsLigne()) {
+    <span class="live off"><span class="live-dot"></span>API injoignable</span>
+  } @else {
+    <span class="live"><span class="live-dot"></span>En écoute</span>
+  }
+</header>
+
+@if (o(); as o) {
+  <section class="kpis">
+    <div class="card bordered kpi">
+      <p class="kpi-label">Détections du jour</p>
+      <p class="kpi-value">{{ o.total }}</p>
+      <p class="kpi-sub">@if (o.depuis) { depuis {{ o.depuis }} h } @else { aucune pour l’instant }</p>
+    </div>
+    <div class="card bordered kpi">
+      <p class="kpi-label">Espèce la plus active</p>
+      <p class="kpi-value">{{ top()?.nom ?? '—' }}</p>
+      <p class="kpi-sub">{{ top()?.nombre ?? 0 }} détections</p>
+    </div>
+    <div class="card bordered kpi">
+      <p class="kpi-label">Cris de prédateur émis</p>
+      <p class="kpi-value">{{ o.cris }}</p>
+      <p class="kpi-sub">sur la journée</p>
+    </div>
+    <div class="card bordered kpi">
+      <p class="kpi-label">Pic d’activité</p>
+      <p class="kpi-value">{{ o.pic.nombre ? pad(o.pic.heure) + ' h' : '—' }}</p>
+      <p class="kpi-sub">{{ o.pic.nombre }} détections</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="card bordered chart-card">
+      <h2 class="card-title">Activité par heure</h2>
+      <div class="bars">
+        @for (h of o.parHeure; track h.heure) {
+          <div class="bar-col">
+            <div class="bar-area">
+              <span class="bar-val">{{ h.nombre }}</span>
+              <div class="bar"
+                   [class.strong]="h.nombre >= maxCount() * 0.6"
+                   [style.height.%]="(h.nombre / maxCount()) * 85"
+                   [attr.title]="h.heure + ' h : ' + h.nombre + ' détections'"></div>
+            </div>
+            <span class="bar-lbl">{{ h.heure }}h</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="card bordered">
+      <h2 class="card-title">Répartition par espèce</h2>
+      <div class="dist">
+        @for (d of o.repartition; track d.espece) {
+          <div class="dist-item">
+            <div class="dist-head">
+              <span>{{ sp()[d.espece]?.nom }}</span>
+              <span class="muted">{{ d.nombre }} · {{ d.pct }} %</span>
+            </div>
+            <div class="track">
+              <div class="fill" [style.width.%]="d.pct" [style.background]="sp()[d.espece]?.couleur"></div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="card bordered">
+      <h2 class="card-title">Dernières détections</h2>
+      <table class="data">
+        <thead>
+          <tr><th>Heure</th><th>Espèce</th><th>Confiance</th><th>Cri émis</th></tr>
+        </thead>
+        <tbody>
+          @for (d of o.dernieres; track d.id) {
+            <tr class="new-row">
+              <td>{{ d.heure }}</td>
+              <td><span class="dot" [style.background]="sp()[d.espece]?.couleur"></span>{{ sp()[d.espece]?.nom }}</td>
+              <td>{{ d.confiance }} %</td>
+              <td>{{ d.cri ? 'Oui' : 'Non' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="muted">Aucune détection aujourd’hui.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <p class="tip-kicker">Conseil du jour</p>
+      <h3>{{ o.conseil.titre }}</h3>
+      <p class="tip-body">{{ o.conseil.detail }}</p>
+      <p class="tip-action"><strong>Action : {{ o.conseil.action }}</strong></p>
+    </div>
+  </section>
+} @else if (data.horsLigne()) {
+  <div class="card bordered offline">
+    <h2 class="card-title">L’API ne répond pas</h2>
+    <p class="muted">Lancez-la dans un terminal : <code>python api/server.py</code></p>
+  </div>
+}

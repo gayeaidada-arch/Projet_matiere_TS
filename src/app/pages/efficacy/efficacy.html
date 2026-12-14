@@ -1,0 +1,30 @@
+<h1 class="page-title">Efficacité du cri de prédateur</h1>
+<p class="page-sub">Détections moyennes {{ res()?.fenetre ?? 10 }} minutes avant et après un cri</p>
+
+<section class="grid">
+  @for (e of res()?.resultats ?? []; track e.espece) {
+    <div class="card">
+      <p class="sp"><span class="dot" [style.background]="sp()[e.espece]?.couleur"></span>{{ sp()[e.espece]?.nom }}</p>
+      <p class="pct">{{ fmtVariation(e.variation) }}</p>
+      <p class="lbl">{{ e.label }} · {{ e.nbCris }} cris analysés</p>
+
+      <div class="chart" [style.height.px]="(e.avant > e.apres ? e.avant : e.apres) * echelle() + 40">
+        <div class="col">
+          <span class="v">{{ fmt(e.avant) }}</span>
+          <div class="b before" [style.height.px]="e.avant * echelle()"></div>
+          <span class="x">Avant</span>
+        </div>
+        <div class="col">
+          <span class="v">{{ fmt(e.apres) }}</span>
+          <div class="b after" [style.height.px]="e.apres * echelle()"></div>
+          <span class="x">Après</span>
+        </div>
+      </div>
+    </div>
+  }
+</section>
+
+<div class="card note">
+  <h2>Comment lire ces chiffres</h2>
+  <p>Une baisse ne prouve pas que le cri en est la cause : les animaux bougent aussi selon l’heure. Ils peuvent également s’habituer au cri.</p>
+</div>

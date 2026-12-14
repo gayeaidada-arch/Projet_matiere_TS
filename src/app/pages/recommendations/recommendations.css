@@ -1,0 +1,9 @@
+:host { display: block; }
+.list { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+.prio { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.prio.haute { color: var(--red); }
+.prio.moyenne { color: var(--amber); }
+.prio.surveiller { color: var(--blue); }
+h2 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.detail { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.action { font-size: 13px; }

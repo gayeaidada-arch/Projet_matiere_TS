@@ -1,0 +1,13 @@
+<h1 class="page-title">Recommandations</h1>
+<p class="page-sub">Établies automatiquement à partir des détections</p>
+
+<section class="list">
+  @for (r of res()?.recommandations ?? []; track r.titre) {
+    <article class="card">
+      <p [class]="'prio ' + r.priorite">{{ libelle[r.priorite] }}</p>
+      <h2>{{ r.titre }}</h2>
+      <p class="detail">{{ r.detail }}</p>
+      <p class="action"><strong>Action : {{ r.action }}</strong></p>
+    </article>
+  }
+</section>

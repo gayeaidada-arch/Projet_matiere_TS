@@ -1,0 +1,37 @@
+<h1 class="page-title">Historique des détections</h1>
+<p class="page-sub">{{ lignes().length }} détection(s) · mise à jour automatique toutes les 5 s</p>
+
+<div class="filters">
+  @for (p of periodes; track p.id) {
+    <button type="button" class="chip" [class.on]="periode() === p.id" (click)="periode.set(p.id)">{{ p.label }}</button>
+  }
+  <span class="sep"></span>
+  @for (s of filtresEspece(); track s.id) {
+    <button type="button" class="chip" [class.on]="espece() === s.id" (click)="espece.set(s.id)">{{ s.label }}</button>
+  }
+</div>
+
+<div class="card">
+  <table class="data">
+    <thead>
+      <tr><th>Date</th><th>Heure</th><th>Espèce</th><th>Confiance</th><th>Durée</th><th>Cri émis</th></tr>
+    </thead>
+    <tbody>
+      @for (d of lignes(); track d.id) {
+        <tr>
+          <td>{{ d.date }}</td>
+          <td>{{ d.heure }}</td>
+          <td><span class="dot" [style.background]="sp()[d.espece]?.couleur"></span>{{ sp()[d.espece]?.nom }}</td>
+          <td>{{ d.confiance }} %</td>
+          <td>{{ fmtDuree(d.duree) }}</td>
+          <td>{{ d.cri ? 'Oui' : 'Non' }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="empty">
+          @if (data.horsLigne()) { L’API ne répond pas : lancez <code>python api/server.py</code> }
+          @else { Aucune détection pour ce filtre. }
+        </td></tr>
+      }
+    </tbody>
+  </table>
+</div>
