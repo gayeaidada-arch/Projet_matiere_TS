@@ -8,6 +8,7 @@ Lancement :  python api/server.py            (port 8000)
 Routes :
   GET /api/overview                      chiffres du jour, activité par heure, répartition, dernières détections
   GET /api/detections?periode=today|7d|30d&espece=<code>
+  GET /api/heatmap?periode=7d|30d&espece=<code>   détections par jour et par heure
   GET /api/efficacite                    détections moyennes 10 min avant / après un cri
   GET /api/recommandations
 """
@@ -140,8 +141,29 @@ def detections(periode="today", espece=None):
         if espece and espece != "all":
             sql += " AND e.code = ?"
             params.append(espece)
-        sql += " ORDER BY d.horodatage DESC, d.id DESC LIMIT 500"
+        sql += " ORDER BY d.horodatage DESC, d.id DESC LIMIT 5000"
         return {"especes": especes(con), "lignes": [ligne_detection(r) for r in con.execute(sql, params)]}
+
+
+def heatmap(periode="7d", espece=None):
+    """Une ligne par jour (le plus récent en premier), 24 colonnes ; les jours vides sont inclus."""
+    with connect() as con:
+        fin = datetime.fromisoformat(jour_reference(con))
+        nb_jours = {"7d": 7, "30d": 30}.get(periode, 7)
+        jours = [(fin - timedelta(days=i)).date().isoformat() for i in range(nb_jours)]
+        grille = {j: [0] * 24 for j in jours}
+        sql = (
+            "SELECT date(d.horodatage), cast(strftime('%H', d.horodatage) AS int), count(*) "
+            "FROM detection d JOIN espece e ON e.id = d.espece_id "
+            "WHERE date(d.horodatage) BETWEEN ? AND ?"
+        )
+        params = [jours[-1], jours[0]]
+        if espece and espece != "all":
+            sql += " AND e.code = ?"
+            params.append(espece)
+        for jour, heure, n in con.execute(sql + " GROUP BY 1, 2", params):
+            grille[jour][heure] = n
+        return {"especes": especes(con), "jours": [{"jour": j, "heures": grille[j]} for j in jours]}
 
 
 def efficacite_de(con):
@@ -253,6 +275,7 @@ def recommandations():
 ROUTES = {
     "/api/overview": lambda q: overview(),
     "/api/detections": lambda q: detections(q.get("periode", ["today"])[0], q.get("espece", [None])[0]),
+    "/api/heatmap": lambda q: heatmap(q.get("periode", ["7d"])[0], q.get("espece", [None])[0]),
     "/api/efficacite": lambda q: efficacite(),
     "/api/recommandations": lambda q: recommandations(),
 }

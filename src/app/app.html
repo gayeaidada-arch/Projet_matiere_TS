@@ -2,11 +2,14 @@
   <aside class="sidebar">
     <div class="brand">
       <svg class="logo" viewBox="0 0 40 44" aria-hidden="true">
+        <symbol id="logo-agriguard" viewBox="0 0 40 44">
         <path d="M20 2 L37 8 V21 C37 32 29.5 39.5 20 42 C10.5 39.5 3 32 3 21 V8 Z"
-              fill="none" stroke="#1a5236" stroke-width="3" stroke-linejoin="round" />
+              fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
         <path d="M20 34 C12 30 11 20 18 13 C20 20 21 27 20 34 Z" fill="#2a7a4c" />
         <path d="M20 34 C28 30 29 20 22 13 C20 20 19 27 20 34 Z" fill="#4fa06c" />
         <path d="M20 34 V18" stroke="#e3f1e6" stroke-width="1.2" />
+        </symbol>
+        <use href="#logo-agriguard" />
       </svg>
       <span class="brand-name">AgriGuard</span>
     </div>
@@ -17,10 +20,8 @@
       @for (item of nav; track item.path) {
         <a [routerLink]="item.path" routerLinkActive="active" class="nav-link">
           <span>{{ item.label }}</span>
-          <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="8" cy="8" r="7" fill="#113d29" />
-            <path d="M5 8.3 L7.2 10.4 L11 6" fill="none" stroke="#fff" stroke-width="1.6"
-                  stroke-linecap="round" stroke-linejoin="round" />
+          <svg class="nav-icon" viewBox="0 0 40 44" aria-hidden="true">
+            <use href="#logo-agriguard" />
           </svg>
         </a>
       }

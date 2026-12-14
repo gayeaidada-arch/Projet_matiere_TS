@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/history/history').then((m) => m.History),
   },
   {
+    path: 'heatmap',
+    title: 'AgriGuard · Heatmap',
+    loadComponent: () => import('./pages/heatmap/heatmap').then((m) => m.Heatmap),
+  },
+  {
     path: 'efficacite',
     title: 'AgriGuard · Efficacité',
     loadComponent: () => import('./pages/efficacy/efficacy').then((m) => m.EfficacyPage),

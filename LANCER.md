@@ -1,5 +1,19 @@
 # Lancer le tableau de bord AgriGuard
 
+## Première installation (chaque membre du groupe)
+
+Il faut Node.js et Python. La base `agriguard.db` n'est pas dans le dépôt git : chacun la crée chez soi.
+
+```
+npm install
+python api/generer_base.py
+```
+
+La deuxième commande crée `../agriguard.db` avec 30 jours de données **simulées**.
+On peut la relancer à tout moment pour avoir des données jusqu'à aujourd'hui (l'ancienne base est sauvegardée).
+
+## Démarrage
+
 Ouvrir **3 terminaux** dans ce dossier (`Dashboard`) :
 
 | Terminal | Commande | Rôle |

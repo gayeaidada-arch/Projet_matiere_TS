@@ -14,6 +14,7 @@ export class App {
   protected readonly nav = [
     { path: '/vue-ensemble', label: 'Vue d’ensemble' },
     { path: '/historique', label: 'Historique' },
+    { path: '/heatmap', label: 'Heatmap' },
     { path: '/efficacite', label: 'Efficacité' },
     { path: '/recommandations', label: 'Recommandations' },
   ];

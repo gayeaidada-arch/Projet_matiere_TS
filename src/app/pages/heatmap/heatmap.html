@@ -1,0 +1,46 @@
+<h1 class="page-title">Heatmap jour × heure</h1>
+<p class="page-sub">Nombre de détections par jour et par heure : plus la case est foncée, plus il y a d’activité</p>
+
+<div class="filters">
+  @for (p of periodes; track p.id) {
+    <button type="button" class="chip" [class.on]="periode() === p.id" (click)="periode.set(p.id)">{{ p.label }}</button>
+  }
+  <span class="sep"></span>
+  @for (s of filtresEspece(); track s.id) {
+    <button type="button" class="chip" [class.on]="espece() === s.id" (click)="espece.set(s.id)">{{ s.label }}</button>
+  }
+</div>
+
+<div class="card">
+  @if (res(); as r) {
+    <div class="scroll">
+      <table class="heat">
+        <thead>
+          <tr>
+            <th scope="col">Jour</th>
+            @for (h of heures; track h) { <th scope="col">{{ h }}h</th> }
+          </tr>
+        </thead>
+        <tbody>
+          @for (j of r.jours; track j.jour) {
+            <tr>
+              <th scope="row">{{ nomJour(j.jour) }} {{ j.jour | date: 'dd/MM' }}</th>
+              @for (n of j.heures; track $index) {
+                <td [style.background]="couleur(n)" [class.clair]="texteClair(n)"
+                    [attr.title]="nomJour(j.jour) + ' ' + (j.jour | date: 'dd/MM') + ', ' + $index + ' h : ' + n + ' détection(s)'">{{ n || '' }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span>1</span><span class="ramp"></span><span>{{ max() }} détections / heure</span>
+      <span class="zero"></span><span>aucune</span>
+    </div>
+  } @else if (data.horsLigne()) {
+    <p class="empty">L’API ne répond pas : lancez <code>python api/server.py</code></p>
+  } @else {
+    <p class="empty">Chargement…</p>
+  }
+</div>

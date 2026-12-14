@@ -43,6 +43,12 @@ export interface DetectionsReponse {
   lignes: Detection[];
 }
 
+export interface HeatmapReponse {
+  especes: Espece[];
+  /** Du plus récent au plus ancien ; `heures` contient 24 valeurs (0 h à 23 h). */
+  jours: { jour: string; heures: number[] }[];
+}
+
 export interface EfficaciteReponse {
   especes: Espece[];
   fenetre: number;

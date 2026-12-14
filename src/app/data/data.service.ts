@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { DestroyRef, Injectable, Signal, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, catchError, of, switchMap, tap, timer } from 'rxjs';
-import { DetectionsReponse, EfficaciteReponse, Espece, Overview, Recommandation } from './models';
+import { DetectionsReponse, EfficaciteReponse, Espece, HeatmapReponse, Overview, Recommandation } from './models';
 
 /** Intervalle de rafraîchissement automatique (ms). */
 export const RAFRAICHISSEMENT_MS = 5000;
@@ -28,6 +28,10 @@ export class DataService {
 
   detections(periode: string, espece: string) {
     return this.http.get<DetectionsReponse>('/api/detections', { params: { periode, espece } });
+  }
+
+  heatmap(periode: string, espece: string) {
+    return this.http.get<HeatmapReponse>('/api/heatmap', { params: { periode, espece } });
   }
 
   efficacite() {
