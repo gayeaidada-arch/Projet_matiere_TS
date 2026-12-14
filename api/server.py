@@ -11,17 +11,26 @@ Routes :
   GET /api/heatmap?periode=7d|30d&espece=<code>   détections par jour et par heure
   GET /api/efficacite                    détections moyennes 10 min avant / après un cri
   GET /api/recommandations
+  GET /api/journee?jour=AAAA-MM-JJ       toutes les détections d'un jour, pour le rejouer
+  GET /api/previsions?espece=<code>      activité attendue pour les 24 prochaines heures
+
+Si le site a été compilé (npm run build), il est servi aussi sur le même port.
 """
 import argparse
 import json
+import mimetypes
 import sqlite3
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 DEFAULT_DB = Path(__file__).resolve().parents[2] / "agriguard.db"
 COULEURS = {"quelea": "#c8372d", "moineau_dore": "#e0a020", "rat_roussard": "#2f62b0"}
+DIST = Path(__file__).resolve().parents[1] / "dist" / "agriguard" / "browser"
+HISTORIQUE_J = 14  # jours utilisés pour une prévision
+TEST_J = 7  # jours rejoués pour vérifier les prévisions
+CRENEAUX = 6  # nombre d'heures « à risque » retenues par jour
 FENETRE_MIN = 10  # fenêtre avant/après un cri pour mesurer l'efficacité
 
 DB_PATH = DEFAULT_DB
@@ -272,11 +281,79 @@ def recommandations():
         return {"recommandations": recommandations_de(con)}
 
 
+def journee(jour=None):
+    with connect() as con:
+        jours = [r[0] for r in con.execute(
+            "SELECT DISTINCT date(horodatage) FROM detection ORDER BY 1 DESC LIMIT 60")]
+        if jour not in jours:
+            jour = jours[min(1, len(jours) - 1)] if jours else None  # par défaut, la dernière journée complète
+        lignes = []
+        for r in con.execute(DETECTION_SQL + " WHERE date(d.horodatage) = ? ORDER BY d.horodatage, d.id", (jour,)):
+            t = datetime.fromisoformat(r["horodatage"])
+            lignes.append({
+                "t": t.hour * 3600 + t.minute * 60 + t.second,
+                "espece": r["espece"], "confiance": round(r["confiance"] * 100), "cri": bool(r["cri"]),
+            })
+        return {"especes": especes(con), "jour": jour, "jours": jours, "detections": lignes}
+
+
+def previsions(espece=None):
+    """Moyenne par heure des derniers jours complets, vérifiée sur les jours déjà passés."""
+    with connect() as con:
+        maintenant = datetime.now()
+        reference = datetime.fromisoformat(jour_reference(con)).date()
+        sql = ("SELECT date(d.horodatage), cast(strftime('%H', d.horodatage) AS int), count(*) "
+               "FROM detection d JOIN espece e ON e.id = d.espece_id WHERE date(d.horodatage) < ?")
+        params = [reference.isoformat()]
+        if espece and espece != "all":
+            sql += " AND e.code = ?"
+            params.append(espece)
+        compte = {(j, h): n for j, h, n in con.execute(sql + " GROUP BY 1, 2", params)}
+        premier = con.execute("SELECT min(date(horodatage)) FROM detection").fetchone()[0]
+
+        def jours_avant(fin, n):
+            """Les n jours avant `fin`, sans remonter avant le début des mesures."""
+            js = [(fin - timedelta(days=i)).isoformat() for i in range(1, n + 1)]
+            return [j for j in js if premier and j >= premier]
+
+        def profil(js):
+            return [sum(compte.get((j, h), 0) for j in js) / len(js) if js else 0 for h in range(24)]
+
+        base = jours_avant(reference, HISTORIQUE_J)
+        moyenne = profil(base)
+        heures = []
+        for i in range(24):
+            h = (maintenant.hour + 1 + i) % 24
+            heures.append({
+                "heure": h, "demain": maintenant.hour + 1 + i >= 24, "attendu": round(moyenne[h], 1),
+                "presence": round(100 * sum((j, h) in compte for j in base) / len(base)) if base else 0,
+            })
+
+        # Contrôle : pour chaque jour passé, on prévoit avec les seuls jours qui le précèdent
+        captees = total = testes = 0
+        for jour in jours_avant(reference, TEST_J):
+            avant = jours_avant(datetime.fromisoformat(jour).date(), HISTORIQUE_J)
+            if len(avant) < 7:
+                continue
+            p = profil(avant)
+            top = sorted(range(24), key=lambda h: -p[h])[:CRENEAUX]
+            testes += 1
+            captees += sum(compte.get((jour, h), 0) for h in top)
+            total += sum(compte.get((jour, h), 0) for h in range(24))
+        return {
+            "especes": especes(con), "heures": heures, "joursUtilises": len(base),
+            "controle": {"jours": testes, "creneaux": CRENEAUX, "hasard": round(100 * CRENEAUX / 24),
+                         "captees": round(100 * captees / total) if total else None},
+        }
+
+
 ROUTES = {
     "/api/overview": lambda q: overview(),
     "/api/detections": lambda q: detections(q.get("periode", ["today"])[0], q.get("espece", [None])[0]),
     "/api/heatmap": lambda q: heatmap(q.get("periode", ["7d"])[0], q.get("espece", [None])[0]),
     "/api/efficacite": lambda q: efficacite(),
+    "/api/journee": lambda q: journee(q.get("jour", [None])[0]),
+    "/api/previsions": lambda q: previsions(q.get("espece", [None])[0]),
     "/api/recommandations": lambda q: recommandations(),
 }
 
@@ -286,20 +363,41 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         route = ROUTES.get(url.path)
         if not route:
+            if not url.path.startswith("/api/") and (DIST / "index.html").is_file():
+                return self._fichier(unquote(url.path))
             return self._send(404, {"erreur": "route inconnue"})
         try:
-            self._send(200, route(parse_qs(url.query)))
+            code, data = 200, route(parse_qs(url.query))
         except Exception as exc:  # renvoyé au navigateur pour faciliter le débogage
-            self._send(500, {"erreur": str(exc)})
+            code, data = 500, {"erreur": str(exc)}
+        self._send(code, data)
+
+    def _fichier(self, chemin):
+        """Sert le site compilé ; toute adresse inconnue renvoie index.html (routes Angular)."""
+        f = (DIST / chemin.lstrip("/")).resolve()
+        if not f.is_relative_to(DIST.resolve()) or not f.is_file():
+            f = DIST / "index.html"
+        # Types fixés ici : sous Windows, le registre peut donner un mauvais type aux .js
+        types = {".js": "text/javascript", ".css": "text/css", ".html": "text/html; charset=utf-8",
+                 ".svg": "image/svg+xml", ".wav": "audio/wav", ".mp3": "audio/mpeg"}
+        self._repondre(200, types.get(f.suffix) or mimetypes.guess_type(f.name)[0]
+                       or "application/octet-stream", f.read_bytes())
 
     def _send(self, code, data):
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        self._repondre(code, "application/json; charset=utf-8", body)
+
+    def _repondre(self, code, type_, body):
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", type_)
+            if type_.startswith("application/json"):
+                self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        except ConnectionError:
+            pass  # page fermée avant la réponse
 
     def log_message(self, *args):
         pass

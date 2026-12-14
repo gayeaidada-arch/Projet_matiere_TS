@@ -41,9 +41,9 @@ export class Heatmap {
 
   /** Une seule teinte, du clair au foncé ; 0 reste neutre. */
   protected couleur(n: number): string {
-    if (n === 0) return '#f5f2ea';
+    if (n === 0) return 'var(--vide)';
     const t = Math.round((n / this.max()) * 100);
-    return `color-mix(in srgb, #0b3d25 ${t}%, #cfe8d5)`;
+    return `color-mix(in srgb, var(--heat-1) ${t}%, var(--heat-0))`;
   }
 
   protected texteClair(n: number): boolean {

@@ -1,0 +1,37 @@
+:host { display: block; }
+label.chip { position: relative; overflow: hidden; }
+label.chip input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+label.chip:focus-within { outline: 3px solid var(--amber); }
+.analyse { background: #07180f; color: #e8efe9; border-radius: var(--radius); padding: 20px 22px; min-height: 420px; display: grid; align-content: center; grid-template-columns: minmax(0, 1fr); }
+.entete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 14px; margin-bottom: 14px; }
+.entete span, .attente, .titre-moyen { color: #a9c4b3; font-size: 13px; }
+.attente { text-align: center; font-size: 15px; }
+.graphe { display: grid; grid-template-columns: 46px minmax(0, 1fr) 110px; gap: 8px; }
+.titre-moyen { align-self: end; }
+.cadre { position: relative; overflow: hidden; }
+.cadre canvas { display: block; width: 100%; height: 100%; }
+.cadre i { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }
+.ondes { height: 70px; }
+.spectro, .moyen { height: 320px; }
+.voile { position: absolute; inset: 0 0 auto; background: rgba(4, 12, 8, .78); }
+.voile.bas { inset: auto 0 0; }
+.axe-f, .axe-t { display: flex; justify-content: space-between; font-size: 12px; color: #a9c4b3; }
+.axe-f { flex-direction: column; text-align: right; }
+.mesures { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 18px 32px; padding: 22px 4px 6px; }
+.mesures p { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.mesures strong { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.reglages { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; margin-top: 16px; }
+.reglages label, .lib { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+.reglages input { width: 100%; height: 28px; }
+.choix { display: flex; flex-wrap: wrap; gap: 6px; }
+.choix .chip:not(.on) { background: var(--track); }
+.nom { text-transform: capitalize; }
+.aide { font-size: 13px; line-height: 1.55; color: var(--muted); margin-top: 14px; }
+@media (max-width: 900px) { .reglages { grid-template-columns: 1fr; } }
+@media (max-width: 620px) {
+  .analyse { padding: 16px 12px; }
+  .graphe { grid-template-columns: 40px minmax(0, 1fr); }
+  .titre-moyen, .moyen { display: none; }
+  .mesures { grid-template-columns: 1fr; }
+}
+.bande { margin-top: 12px; }

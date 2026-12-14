@@ -1,16 +1,26 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DataService } from '../../data/data.service';
+import { Passage } from '../../scene/passages';
+import { Scene } from '../../scene/scene';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink],
+  imports: [RouterLink, Scene],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
   private readonly data = inject(DataService);
   private readonly res = this.data.live(() => this.data.heatmap('30d', 'all'));
+
+  // Décor : un crépuscule en boucle de 12 s, avec un cri à chaque tour
+  private readonly depart = performance.now();
+  private readonly debut = 18.45 * 3600;
+  protected readonly temps = () => this.debut + (((performance.now() - this.depart) / 1000) * 25) % 300;
+  protected readonly passages: Passage[] = [
+    { espece: 'quelea', debut: 0, fin: 86400, nombre: 0, cris: [this.debut + 60], confianceMax: 0 },
+  ];
 
   /** Détections cumulées par heure sur 30 jours ; null tant que l'API n'a pas répondu. */
   protected readonly profil = computed(() => {

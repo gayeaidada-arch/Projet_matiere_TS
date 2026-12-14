@@ -49,6 +49,27 @@ export interface HeatmapReponse {
   jours: { jour: string; heures: number[] }[];
 }
 
+export interface DetectionJour {
+  t: number; // secondes depuis minuit
+  espece: string;
+  confiance: number;
+  cri: boolean;
+}
+
+export interface JourneeReponse {
+  especes: Espece[];
+  jour: string | null;
+  jours: string[];
+  detections: DetectionJour[];
+}
+
+export interface PrevisionsReponse {
+  especes: Espece[];
+  heures: { heure: number; demain: boolean; attendu: number; presence: number }[];
+  joursUtilises: number;
+  controle: { jours: number; creneaux: number; hasard: number; captees: number | null };
+}
+
 export interface EfficaciteReponse {
   especes: Espece[];
   fenetre: number;

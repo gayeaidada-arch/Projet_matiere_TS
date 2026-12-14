@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { DestroyRef, Injectable, Signal, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, catchError, of, switchMap, tap, timer } from 'rxjs';
-import { DetectionsReponse, EfficaciteReponse, Espece, HeatmapReponse, Overview, Recommandation } from './models';
+import { DetectionsReponse, EfficaciteReponse, Espece, HeatmapReponse, JourneeReponse, Overview, PrevisionsReponse, Recommandation } from './models';
 
 /** Intervalle de rafraîchissement automatique (ms). */
 export const RAFRAICHISSEMENT_MS = 5000;
@@ -15,8 +15,6 @@ export const RAFRAICHISSEMENT_MS = 5000;
 @Injectable({ providedIn: 'root' })
 export class DataService {
   private readonly http = inject(HttpClient);
-
-  readonly user = { name: 'Pathé Fall', role: 'Propriétaire' };
 
   /** true si la dernière requête a échoué (API arrêtée). */
   readonly horsLigne = signal(false);
@@ -32,6 +30,14 @@ export class DataService {
 
   heatmap(periode: string, espece: string) {
     return this.http.get<HeatmapReponse>('/api/heatmap', { params: { periode, espece } });
+  }
+
+  journee(jour?: string) {
+    return this.http.get<JourneeReponse>('/api/journee', { params: jour ? { jour } : {} });
+  }
+
+  previsions(espece: string) {
+    return this.http.get<PrevisionsReponse>('/api/previsions', { params: { espece } });
   }
 
   efficacite() {

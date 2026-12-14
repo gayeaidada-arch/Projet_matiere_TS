@@ -9,6 +9,8 @@
   @for (s of filtresEspece(); track s.id) {
     <button type="button" class="chip" [class.on]="espece() === s.id" (click)="espece.set(s.id)">{{ s.label }}</button>
   }
+  <span class="sep"></span>
+  <button type="button" class="chip" (click)="exporter()" [disabled]="!lignes().length">Télécharger en CSV</button>
 </div>
 
 <div class="card">

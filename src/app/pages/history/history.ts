@@ -36,6 +36,22 @@ export class History {
     ...(this.res()?.especes ?? []).map((e) => ({ id: e.code, label: e.nomCourt })),
   ]);
 
+  /** Fichier CSV lisible par Excel en français (point-virgule, virgule décimale, BOM). */
+  protected exporter(): void {
+    const lignes = this.lignes().map((d) => [
+      d.date, d.heure, this.sp()[d.espece]?.nom ?? d.espece, d.confiance,
+      d.duree?.toFixed(1).replace('.', ',') ?? '', d.cri ? 'Oui' : 'Non',
+    ]);
+    const csv = [['Date', 'Heure', 'Espèce', 'Confiance (%)', 'Durée (s)', 'Cri émis'], ...lignes]
+      .map((l) => l.join(';')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `agriguard-${this.periode()}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   protected fmtDuree(s: number | null): string {
     return s == null ? '—' : s.toFixed(1).replace('.', ',') + ' s';
   }

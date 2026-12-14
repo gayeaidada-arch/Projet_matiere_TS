@@ -1,0 +1,72 @@
+<h1 class="page-title">Laboratoire du signal</h1>
+<p class="page-sub">Analysez un son comme le ferait le capteur. Tout est calculé sur votre ordinateur, avec la FFT écrite pour ce projet : aucun son n’est envoyé.</p>
+
+<div class="filters">
+  @for (s of sources; track s.id) {
+    <button type="button" class="chip" [class.on]="source() === s.id" (click)="charger(s)">{{ s.label }}</button>
+  }
+  <button type="button" class="chip" [class.on]="source() === 'chirp'" (click)="chirp()">Signal de test</button>
+  <button type="button" class="chip" [class.on]="source() === 'micro'" (click)="microphone()">{{ enregistre() ? 'Arrêter l’enregistrement' : 'Enregistrer au micro' }}</button>
+  <label class="chip" [class.on]="source() === 'fichier'" for="fichier">Ouvrir un fichier<input id="fichier" type="file" accept="audio/*" (change)="fichier($event)" /></label>
+</div>
+
+<section class="analyse">
+  @if (son(); as s) {
+    <div class="entete">
+      <button type="button" class="btn-plein" (click)="lire()">{{ joue() ? 'Arrêter' : 'Écouter' }}</button>
+      <strong>{{ s.nom }}</strong>
+      <span>{{ nombre(duree()) }} s à 48 kHz{{ duree() >= dureeMax ? ' (30 premières secondes)' : '' }}</span>
+    </div>
+    <div class="graphe">
+      <span></span>
+      <div class="cadre ondes"><canvas #ondes role="img" aria-label="Forme d’onde"></canvas><i [style.left.%]="position() * 100" [hidden]="!joue()"></i></div>
+      <span class="titre-moyen">Spectre moyen</span>
+
+      <div class="axe-f" aria-hidden="true"><span>16 kHz</span><span>12</span><span>8</span><span>4</span><span>0</span></div>
+      <div class="cadre spectro">
+        <canvas #image role="img" aria-label="Spectrogramme : temps en abscisse, fréquence en ordonnée"></canvas>
+        <div class="voile" [style.height.%]="100 - fMax() / 160"></div>
+        <div class="voile bas" [style.height.%]="fMin() / 160"></div>
+        <i [style.left.%]="position() * 100" [hidden]="!joue()"></i>
+      </div>
+      <div class="cadre moyen"><canvas #moyen role="img" aria-label="Spectre moyen"></canvas></div>
+
+      <span></span>
+      <div class="axe-t" aria-hidden="true"><span>0 s</span><span>{{ nombre(duree() / 2) }} s</span><span>{{ nombre(duree()) }} s</span></div>
+    </div>
+  } @else { <p class="attente" role="status">{{ message() }}</p> }
+</section>
+
+@if (mesures(); as m) {
+  <section class="mesures">
+    <div><p>Fréquence dominante</p><strong>{{ hz(m.pic) }}</strong></div>
+    <div><p>Centre de gravité du spectre</p><strong>{{ hz(m.centroide) }}</strong></div>
+    <div><p>90 % de l’énergie entre</p><strong>{{ hz(m.bas) }} et {{ hz(m.haut) }}</strong></div>
+  </section>
+}
+
+<div class="reglages">
+  <section class="card">
+    <h2 class="card-title">Filtrer une bande</h2>
+    <label for="fmin">Coupure basse : {{ hz(fMin()) }}</label>
+    <input id="fmin" type="range" min="0" max="16000" step="100" [value]="fMin()" (input)="reglerBande($event, 'min')" />
+    <label for="fmax">Coupure haute : {{ hz(fMax()) }}</label>
+    <input id="fmax" type="range" min="0" max="16000" step="100" [value]="fMax()" (input)="reglerBande($event, 'max')" />
+    <div class="choix bande">
+      @if (source() === 'effraie') { <button type="button" class="chip" (click)="isolerChouette()">Isoler le cri de la chouette</button> }
+      <button type="button" class="chip" (click)="toutEntendre()">Tout entendre</button>
+    </div>
+    @if (source() === 'effraie') { <p class="aide">Ici, un bruit de fond continu vers 10 kHz est plus fort que le cri, situé vers 2 kHz. Le filtre le fait disparaître.</p> }
+    <p class="aide">Les mesures et l’écoute se limitent à cette bande.</p>
+  </section>
+  <section class="card">
+    <h2 class="card-title">Régler la transformée de Fourier</h2>
+    <p class="lib">Taille de la fenêtre (échantillons)</p>
+    <div class="choix">@for (n of tailles; track n) { <button type="button" class="chip" [class.on]="N() === n" (click)="N.set(n)">{{ n }}</button> }</div>
+    <p class="lib">Forme de la fenêtre</p>
+    <div class="choix">@for (f of fenetres; track f) { <button type="button" class="chip nom" [class.on]="type() === f" (click)="type.set(f)">{{ f }}</button> }</div>
+    <p class="lib">Recouvrement</p>
+    <div class="choix">@for (r of recouvrements; track r) { <button type="button" class="chip" [class.on]="recouvrement() === r" (click)="recouvrement.set(r)">{{ r * 100 }} %</button> }</div>
+    <p class="aide">Avec {{ N() }} échantillons, les raies sont espacées de <strong>{{ nombre(48000 / N()) }} Hz</strong> et chaque trame dure <strong>{{ nombre(N() / 48) }} ms</strong>. Gagner en précision sur la fréquence en fait perdre sur le temps.</p>
+  </section>
+</div>

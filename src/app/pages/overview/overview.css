@@ -51,7 +51,7 @@
 
 @media (max-width: 1100px) {
   .kpis { grid-template-columns: repeat(2, 1fr); }
-  .row { grid-template-columns: 1fr; }
+  .row { grid-template-columns: minmax(0, 1fr); }
 }
 
 .live.off { background: #fbe3e1; color: var(--red); }
@@ -59,3 +59,11 @@
 .offline code { background: var(--track); padding: 2px 6px; border-radius: 4px; }
 .new-row { animation: flash 1.2s ease-out; }
 @keyframes flash { from { background: var(--green-100); } to { background: transparent; } }
+
+@media (max-width: 560px) {
+  .bars { gap: 3px; }
+  .bar-lbl, .bar-val { font-size: 10px; }
+  .kpi-value { font-size: 28px; }
+  .head { gap: 12px; }
+  .live { white-space: nowrap; }
+}

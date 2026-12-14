@@ -5,15 +5,18 @@
 
 <main>
   <section class="hero">
+    <app-scene class="decor" [baobab]="0.9" [temps]="temps" [passages]="passages" description="Un champ de mil au crépuscule, avec un vol d’oiseaux et un capteur" />
     <div class="hero-text">
       <h1>Votre champ sous surveillance à chaque instant</h1>
-      <p>AgriGuard écoute vos cultures, reconnaît les oiseaux et les rongeurs qui les menacent, puis les éloigne avec le cri de leur prédateur.</p>
+      <p>AgriGuard écoute vos cultures, reconnaît les oiseaux et les rongeurs qui les menacent, puis diffuse le cri de leur prédateur.</p>
       <div class="actions">
         <a class="btn primary" routerLink="/vue-ensemble">Voir mon champ</a>
-        <a class="btn" routerLink="/recommandations">Lire les recommandations</a>
+        <a class="btn" routerLink="/journee">Rejouer une journée</a>
       </div>
     </div>
+  </section>
 
+  <section class="bloc duo">
     @if (profil(); as p) {
       <figure class="profil">
         <figcaption>Les ravageurs passent surtout vers {{ p.pic }} h</figcaption>
@@ -27,6 +30,11 @@
         <p>Détections par heure, cumulées sur 30 jours</p>
       </figure>
     }
+    <div class="labo">
+      <h2>Voyez ce que le capteur entend</h2>
+      <p>Chaque cri laisse une signature dans le temps et les fréquences. Ouvrez le laboratoire pour écouter les prédateurs, filtrer une bande ou analyser votre propre voix.</p>
+      <a class="btn fonce" routerLink="/laboratoire">Ouvrir le laboratoire</a>
+    </div>
   </section>
 
   <section class="bloc">

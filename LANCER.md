@@ -1,34 +1,38 @@
-# Lancer le tableau de bord AgriGuard
+# Lancer AgriGuard
 
-## Première installation (chaque membre du groupe)
-
-Il faut Node.js et Python. La base `agriguard.db` n'est pas dans le dépôt git : chacun la crée chez soi.
+Il faut **Python 3** et **Node.js** (https://nodejs.org). Dans ce dossier :
 
 ```
-npm install
-python api/generer_base.py
+python lancer.py
 ```
 
-La deuxième commande crée `../agriguard.db` avec 30 jours de données **simulées**.
-On peut la relancer à tout moment pour avoir des données jusqu'à aujourd'hui (l'ancienne base est sauvegardée).
+C'est tout. La commande crée la base si elle manque, installe et compile le site la première fois
+(quelques minutes), puis ouvre **http://localhost:8000**. `Ctrl+C` pour arrêter.
 
-## Démarrage
+| Commande | Effet |
+|---|---|
+| `python lancer.py --actualiser` | remplace les données par 30 jours **simulés** jusqu'à maintenant (l'ancienne base est sauvegardée) |
+| `python lancer.py --simuler` | ajoute de fausses détections en direct, pour montrer les alertes |
+| `python lancer.py --port 8080` | utilise un autre port |
+| `python api/simulateur.py --restaurer` | remet la base comme avant la simulation |
 
-Ouvrir **3 terminaux** dans ce dossier (`Dashboard`) :
+Le jour d'une présentation, lancez d'abord avec `--actualiser`.
 
-| Terminal | Commande | Rôle |
-|---|---|---|
-| 1 | `python api/server.py` | API qui lit `../agriguard.db` (port 8000) |
-| 2 | `npm start` | Tableau de bord Angular |
-| 3 | `python api/simulateur.py` | *(optionnel)* ajoute de fausses détections en direct |
+La base `agriguard.db` est dans le dossier **parent** du projet et n'est pas dans git : chacun a la sienne.
 
-Puis ouvrir **http://localhost:4200**. Le tableau de bord se met à jour tout seul toutes les 5 secondes.
+## Modifier le site
 
-- Arrêter un programme : `Ctrl+C` dans son terminal.
-- Remettre la base comme avant la simulation : `python api/simulateur.py --restaurer`
-- Utiliser une autre base : `python api/server.py --db chemin/vers/base.db`
+Dans deux terminaux : `python api/server.py`, puis `npm install` et `npm start`.
+Ouvrir http://localhost:4200 : la page se recharge à chaque modification.
 
 ## Brancher la vraie base
+
 Le vrai programme de détection doit écrire dans les mêmes tables que le simulateur :
 une ligne dans `detection` (espece_id, horodatage `AAAA-MM-JJTHH:MM:SS`, confiance entre 0 et 1, duree_s),
-et une ligne dans `emission` quand un cri est joué. Rien d'autre à changer côté tableau de bord.
+et une ligne dans `emission` quand un cri est joué. Rien d'autre à changer côté site.
+
+## Ce qui est réel et ce qui est simulé
+
+- Les détections créées par `generer_base.py` sont **simulées** : les pages Efficacité et Prévisions
+  montrent alors les hypothèses du générateur, pas un résultat mesuré sur le terrain.
+- Le laboratoire analyse de vrais sons, mais ne reconnaît pas les espèces.

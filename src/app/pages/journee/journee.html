@@ -1,0 +1,59 @@
+<header>
+  <div>
+    <h1 class="page-title">Rejouer la journée</h1>
+    <p class="page-sub">Chaque passage et chaque cri viennent de votre base. Le nombre d’animaux dessinés est illustratif.</p>
+  </div>
+  @if (res(); as r) {
+    <select class="champ-saisie" aria-label="Journée à rejouer" (change)="choisir($event)">
+      @for (j of r.jours; track j) { <option [value]="j" [selected]="j === r.jour">{{ libelle(j) }}</option> }
+    </select>
+  }
+</header>
+
+@if (erreur()) { <div class="card">L’API ne répond pas. Relancez <code>python lancer.py</code>.</div> }
+
+<section class="lecteur">
+  <div class="vue">
+    <app-scene [temps]="lireTemps" [passages]="passages()" description="Le champ à l’heure affichée" />
+    <div class="horloge">{{ hhmm(t()) }}</div>
+    <div class="etat">
+      @for (p of presents(); track p) {
+        <span><i [style.background]="sp()[p.espece]?.couleur"></i>{{ sp()[p.espece]?.nom }}</span>
+      } @empty { <span>Champ calme</span> }
+      @if (cri()) { <span class="cri">Cri de prédateur diffusé</span> }
+    </div>
+  </div>
+
+  <div class="barre">
+    <div class="pistes" aria-hidden="true">
+      @for (p of passages(); track p) {
+        <i [style.left.%]="p.debut / 864" [style.width.%]="(p.fin - p.debut) / 864" [style.background]="sp()[p.espece]?.couleur"
+           [style.top.px]="p.espece === 'quelea' ? 0 : p.espece === 'moineau_dore' ? 9 : 18"></i>
+      }
+      <b [style.left.%]="t() / 864"></b>
+    </div>
+    <input type="range" min="0" max="86399" step="1" [value]="t()" (input)="aller(valeur($event))"
+           aria-label="Heure de la journée" [attr.aria-valuetext]="hhmm(t())" />
+    <div class="axe" aria-hidden="true"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>
+    <div class="commandes">
+      <button type="button" class="btn-plein" (click)="basculer()">{{ lecture() ? 'Pause' : 'Lecture' }}</button>
+      <button type="button" class="chip" (click)="suivant()">Passage suivant</button>
+      @for (v of vitesses; track v.v) {
+        <button type="button" class="chip" [class.on]="vitesse() === v.v" [attr.aria-pressed]="vitesse() === v.v" (click)="vitesse.set(v.v)">{{ v.label }}</button>
+      }
+      <button type="button" class="chip" [class.on]="son()" [attr.aria-pressed]="son()" (click)="basculerSon()">{{ son() ? 'Son activé' : 'Activer le son' }}</button>
+      <span class="compte">{{ compte().detections }} détections, {{ compte().cris }} cris jusqu’ici</span>
+    </div>
+  </div>
+</section>
+
+<div class="card liste">
+  <h2 class="card-title">{{ passages().length }} passages dans la journée</h2>
+  @for (p of passages(); track p) {
+    <button type="button" (click)="voir(p)" [class.actuel]="presents().includes(p)">
+      <span class="h">{{ hhmm(p.debut) }} – {{ hhmm(p.fin) }}</span>
+      <span><span class="dot" [style.background]="sp()[p.espece]?.couleur"></span>{{ sp()[p.espece]?.nom }}</span>
+      <span>{{ p.nombre }} détection{{ p.nombre > 1 ? 's' : '' }}, {{ p.cris.length ? p.cris.length + ' cri' + (p.cris.length > 1 ? 's' : '') : 'aucun cri' }}</span>
+    </button>
+  }
+</div>

@@ -1,0 +1,21 @@
+:host { display: flex; flex-direction: column; }
+.risques {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+  background: var(--green-800); color: #fff; border-radius: var(--radius); padding: 26px;
+}
+.risques p { font-size: 13.5px; line-height: 1.5; color: #cfe3d5; }
+.risques .heure { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; color: #fff; margin: 4px 0 8px; }
+.card { margin-top: 16px; }
+.defile { overflow-x: auto; }
+.bars { display: flex; align-items: flex-end; gap: 5px; min-width: 620px; height: 220px; }
+.col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.bar { width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--green-300); }
+.bar.fort { background: var(--amber); }
+.val, .lbl { font-size: 11px; color: var(--muted); }
+.lbl.minuit { color: var(--text); font-weight: 700; }
+.jauge { display: grid; grid-template-columns: 84px 1fr 48px; align-items: center; gap: 12px; font-size: 14px; margin-bottom: 10px; }
+.piste { height: 14px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.piste div { height: 100%; background: var(--green-600); }
+.hasard .piste div { background: var(--beige-bar); }
+.texte { font-size: 13.5px; line-height: 1.55; color: var(--muted); margin-top: 12px; max-width: 72ch; }
+@media (max-width: 760px) { .risques { grid-template-columns: 1fr; gap: 18px; } }

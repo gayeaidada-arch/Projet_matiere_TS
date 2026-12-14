@@ -16,6 +16,36 @@
   --amber: #e0a020;
   --blue: #2f62b0;
   --radius: 14px;
+  --line: #f0ebe0;
+  --title: #113d29;
+  --soft: #4f5b54;
+  --vide: #f5f2ea;
+  --heat-0: #cfe8d5;
+  --heat-1: #0b3d25;
+  --heat-t0: #16241c;
+  --heat-t1: #ffffff;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --cream: #0f1a15;
+  --card: #17251e;
+  --border: #2f4d3c;
+  --text: #e8efe9;
+  --muted: #9db0a4;
+  --track: #2a3a31;
+  --beige-bar: #77806f;
+  --red: #ee7468;
+  --blue: #7ba6ea;
+  --line: #25352c;
+  --title: #a9d8b8;
+  --soft: #b3c3b9;
+  --vide: #1d2c24;
+  --heat-0: #24503a;
+  --heat-1: #b6efc6;
+  --heat-t0: #e8efe9;
+  --heat-t1: #0b2e1f;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -55,4 +85,30 @@ table.data th {
   text-align: left; font-weight: 500; color: var(--muted);
   font-size: 12px; padding: 0 8px 10px;
 }
-table.data td { padding: 11px 8px; border-top: 1px solid #f0ebe0; }
+table.data td { padding: 11px 8px; border-top: 1px solid var(--line); }
+
+/* Filtres et boutons, communs à toutes les pages */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 18px; align-items: center; }
+.sep { width: 4px; }
+.chip {
+  font: inherit; font-size: 12.5px; font-weight: 500;
+  border: none; background: var(--card); color: var(--text);
+  padding: 8px 14px; border-radius: 999px; cursor: pointer; text-decoration: none;
+}
+.chip:hover { box-shadow: inset 0 0 0 1.5px var(--green-600); }
+.chip.on { background: var(--green-700); color: #fff; }
+.btn-plein {
+  font: inherit; font-size: 14px; font-weight: 700; border: 0; border-radius: 10px;
+  background: var(--green-700); color: #fff; padding: 11px 18px; cursor: pointer;
+}
+.btn-plein:hover { background: var(--green-600); }
+.champ-saisie {
+  font: inherit; font-size: 14px; color: var(--text); background: var(--card);
+  border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 12px;
+}
+input[type='range'], input[type='checkbox'] { accent-color: var(--green-600); }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+@media (max-width: 560px) {
+  table.data { font-size: 12px; }
+  table.data td, table.data th { padding-left: 4px; padding-right: 4px; }
+}

@@ -1,0 +1,49 @@
+<h1 class="page-title">Prévisions des 24 prochaines heures</h1>
+<p class="page-sub">D’après l’activité moyenne, heure par heure, des {{ res()?.joursUtilises ?? 14 }} derniers jours complets</p>
+
+<div class="filters">
+  @for (f of filtres(); track f.id) {
+    <button type="button" class="chip" [class.on]="espece() === f.id" (click)="espece.set(f.id)">{{ f.label }}</button>
+  }
+</div>
+
+@if (res(); as r) {
+  <section class="risques">
+    @for (h of risques(); track h.heure) {
+      <div>
+        <p class="quand">{{ h.demain ? 'Demain' : 'Aujourd’hui' }}</p>
+        <p class="heure">{{ h.heure }} h – {{ h.heure + 1 }} h</p>
+        <p>{{ fmt(h.attendu) }} détections attendues. Activité observée {{ h.presence }} % des jours.</p>
+      </div>
+    } @empty { <p>Pas encore assez de jours enregistrés pour prévoir.</p> }
+  </section>
+
+  <div class="card">
+    <h2 class="card-title">Détections attendues par heure</h2>
+    <div class="defile">
+      <div class="bars">
+        @for (h of r.heures; track h.heure) {
+          <div class="col" [attr.title]="h.heure + ' h : ' + fmt(h.attendu) + ' détections attendues, activité ' + h.presence + ' % des jours'">
+            <span class="val">{{ h.attendu >= 0.5 ? fmt(h.attendu) : '' }}</span>
+            <div class="bar" [class.fort]="aRisque(h)" [style.height.px]="(h.attendu / max()) * 170"></div>
+            <span class="lbl" [class.minuit]="h.heure === 0">{{ h.heure }}h</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Peut-on s’y fier ?</h2>
+    @if (r.controle.captees !== null) {
+      <div class="jauge"><span>Prévision</span><div class="piste"><div [style.width.%]="r.controle.captees"></div></div><strong>{{ r.controle.captees }} %</strong></div>
+      <div class="jauge hasard"><span>Au hasard</span><div class="piste"><div [style.width.%]="r.controle.hasard"></div></div><strong>{{ r.controle.hasard }} %</strong></div>
+      <p class="texte">Part des détections tombées dans les {{ r.controle.creneaux }} heures annoncées comme les plus risquées, sur {{ r.controle.jours }} jours passés. Chaque jour a été prévu avec les seuls jours qui le précèdent.</p>
+    } @else {
+      <p class="texte">Il faut au moins une semaine de mesures avant les jours testés pour vérifier les prévisions.</p>
+    }
+    <p class="texte">C’est une moyenne : elle ne tient compte ni de la météo, ni de la maturité du mil.</p>
+  </div>
+} @else if (data.horsLigne()) {
+  <div class="card">L’API ne répond pas. Relancez <code>python lancer.py</code>.</div>
+}

@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { DataService } from '../../data/data.service';
+import { Reglages } from '../../data/reglages';
 
 @Component({
   selector: 'app-overview',
@@ -10,6 +11,7 @@ import { DataService } from '../../data/data.service';
 })
 export class Overview {
   protected readonly data = inject(DataService);
+  protected readonly reglages = inject(Reglages);
   protected readonly o = this.data.live(() => this.data.overview());
 
   protected readonly sp = computed(() => DataService.index(this.o()?.especes));

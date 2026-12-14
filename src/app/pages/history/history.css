@@ -1,12 +1,4 @@
 :host { display: block; }
-.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 18px; align-items: center; }
-.sep { width: 4px; }
-.chip {
-  font: inherit; font-size: 12.5px; font-weight: 500;
-  border: none; background: var(--card); color: var(--text);
-  padding: 8px 14px; border-radius: 999px; cursor: pointer;
-}
-.chip:hover { background: var(--green-100); }
-.chip.on { background: var(--green-700); color: #fff; }
-.card { padding: 22px 26px; }
+.card { padding: 22px 26px; overflow-x: auto; }
+@media (max-width: 560px) { .card { padding: 14px 10px; } }
 .empty { text-align: center; color: var(--muted); padding: 28px; }

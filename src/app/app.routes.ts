@@ -28,6 +28,26 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/heatmap/heatmap').then((m) => m.Heatmap),
       },
       {
+        path: 'journee',
+        title: 'AgriGuard · Rejouer la journée',
+        loadComponent: () => import('./pages/journee/journee').then((m) => m.Journee),
+      },
+      {
+        path: 'previsions',
+        title: 'AgriGuard · Prévisions',
+        loadComponent: () => import('./pages/previsions/previsions').then((m) => m.Previsions),
+      },
+      {
+        path: 'laboratoire',
+        title: 'AgriGuard · Laboratoire du signal',
+        loadComponent: () => import('./pages/labo/labo').then((m) => m.Labo),
+      },
+      {
+        path: 'parametres',
+        title: 'AgriGuard · Paramètres',
+        loadComponent: () => import('./pages/parametres/parametres').then((m) => m.Parametres),
+      },
+      {
         path: 'efficacite',
         title: 'AgriGuard · Efficacité',
         loadComponent: () => import('./pages/efficacy/efficacy').then((m) => m.EfficacyPage),
